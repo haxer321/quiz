@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2196F3">
+<title>Python & Data Science Quiz</title>
+<style>
+  :root{
+    --bg:#eef2f7; --card:#ffffff; --primary:#2196F3; --primary-dark:#1976D2;
+    --correct:#2e9e4f; --correct-bg:#e7f6ec; --wrong:#e53935; --wrong-bg:#fdeceb;
+    --text:#1f2933; --muted:#6b7280; --border:#e3e8ef;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text);
+    min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center;
+    padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px);
+  }
+  .app{width:100%; max-width:560px; margin:auto 0; padding:18px 0;}
+  .card{
+    background:var(--card); border-radius:20px; padding:24px 20px;
+    box-shadow:0 8px 28px rgba(20,40,80,.08); border:1px solid var(--border);
+  }
+  h1{font-size:26px; margin:0 0 4px; color:var(--primary); text-align:center;}
+  .sub{text-align:center; color:var(--muted); margin:2px 0; font-size:15px;}
+  .meta{margin:18px 0; display:flex; flex-direction:column; gap:8px;}
+  .meta div{
+    background:#f7f9fc; border:1px solid var(--border); border-radius:12px;
+    padding:11px 14px; font-size:14.5px; color:#374151;
+  }
+  .meta b{color:var(--primary);}
+  button{
+    font-family:inherit; border:none; cursor:pointer; border-radius:14px;
+    font-weight:700; transition:background .15s, transform .05s; width:100%;
+  }
+  button:active{transform:scale(.985);}
+  .btn-primary{background:var(--primary); color:#fff; padding:15px; font-size:16px;}
+  .btn-primary:active{background:var(--primary-dark);}
+  .btn-ghost{background:#eef1f6; color:#374151; padding:14px; font-size:15px;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .counter{font-size:13.5px; color:var(--muted); font-weight:600;}
+  .score-pill{font-size:13.5px; color:var(--primary); font-weight:700;}
+  .progress{height:8px; background:#e4e9f0; border-radius:99px; overflow:hidden; margin-bottom:18px;}
+  .progress > i{display:block; height:100%; background:var(--primary); border-radius:99px; transition:width .25s;}
+  .qtext{font-size:17px; font-weight:700; line-height:1.45; margin:0 0 16px;}
+  .qtext pre, pre.code{
+    background:#0f172a; color:#e2e8f0; border-radius:10px; padding:12px 14px;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace; font-size:13.5px;
+    overflow-x:auto; margin:10px 0 0; line-height:1.5; font-weight:500;
+  }
+  .options{display:flex; flex-direction:column; gap:11px; margin-bottom:18px;}
+  .opt{
+    display:flex; align-items:flex-start; gap:12px; text-align:left;
+    background:#fff; border:2px solid var(--border); border-radius:14px;
+    padding:14px; font-size:15px; line-height:1.4; color:var(--text);
+    width:100%; font-weight:500;
+  }
+  .opt .lbl{
+    flex:0 0 26px; height:26px; border-radius:8px; background:#eef2f7;
+    display:flex; align-items:center; justify-content:center; font-weight:700;
+    font-size:14px; color:#475569;
+  }
+  .opt.sel{border-color:var(--primary); background:#eef6ff;}
+  .opt.sel .lbl{background:var(--primary); color:#fff;}
+  .opt.correct{border-color:var(--correct); background:var(--correct-bg);}
+  .opt.correct .lbl{background:var(--correct); color:#fff;}
+  .opt.wrong{border-color:var(--wrong); background:var(--wrong-bg);}
+  .opt.wrong .lbl{background:var(--wrong); color:#fff;}
+  .opt:disabled{cursor:default; opacity:1;}
+  .feedback{
+    border-radius:14px; padding:13px 15px; font-size:14.5px; font-weight:600;
+    margin-bottom:16px; line-height:1.45;
+  }
+  .feedback.ok{background:var(--correct-bg); color:var(--correct);}
+  .feedback.no{background:var(--wrong-bg); color:var(--wrong);}
+  .hide{display:none !important;}
+  /* results */
+  .big-score{text-align:center; margin:6px 0 2px;}
+  .big-score .n{font-size:54px; font-weight:800; color:var(--primary); line-height:1;}
+  .big-score .d{font-size:22px; color:var(--muted); font-weight:600;}
+  .pct{text-align:center; font-size:34px; font-weight:800; margin:6px 0;}
+  .verdict{text-align:center; font-size:18px; font-weight:800; margin:8px 0 4px;}
+  .verdict.pass{color:var(--correct);} .verdict.fail{color:var(--wrong);}
+  .statline{display:flex; justify-content:center; gap:22px; margin:14px 0; font-weight:700; font-size:15px;}
+  .statline .c{color:var(--correct);} .statline .w{color:var(--wrong);}
+  .grid{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:14px 0 4px;}
+  .chip{
+    width:38px; height:30px; border-radius:8px; display:flex; align-items:center;
+    justify-content:center; font-size:12px; font-weight:700; color:#fff;
+  }
+  .chip.c{background:var(--correct);} .chip.w{background:var(--wrong);}
+  .btn-row{display:flex; gap:10px; margin-top:18px;}
+  .btn-row button{margin:0;}
+  .reveal-toggle{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:13.5px; color:var(--muted); margin-top:14px; font-weight:600;
+  }
+  .reveal-toggle input{width:18px; height:18px; accent-color:var(--primary);}
+  /* revisor */
+  #rev-list{display:flex; flex-direction:column; gap:10px; margin-top:6px;}
+  .rev-item{
+    border:1px solid var(--border); border-radius:14px; padding:14px;
+    background:#fafbfd;
+  }
+  .rev-q{font-size:15px; font-weight:700; line-height:1.4; margin:0 0 8px; color:var(--text);}
+  .rev-q .num{color:var(--primary); margin-right:6px;}
+  .rev-q pre{
+    background:#0f172a; color:#e2e8f0; border-radius:8px; padding:10px 12px;
+    font-family:ui-monospace,Consolas,Menlo,monospace; font-size:13px; overflow-x:auto;
+    margin:8px 0 0; line-height:1.5; font-weight:500;
+  }
+  .rev-a{
+    display:flex; align-items:flex-start; gap:9px; font-size:14.5px; font-weight:600;
+    color:var(--correct); background:var(--correct-bg); border-radius:10px; padding:10px 12px;
+  }
+  .rev-a .lbl{
+    flex:0 0 24px; height:24px; border-radius:7px; background:var(--correct); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- WELCOME -->
+  <div id="welcome" class="card">
+    <h1>📝 Exam Quiz</h1>
+    <p class="sub" id="w-title"></p>
+    <div class="meta">
+      <div id="w-level"></div>
+      <div id="w-dur"></div>
+      <div id="w-count"></div>
+      <div id="w-pass"></div>
+    </div>
+    <button class="btn-primary" style="margin-top:8px" onclick="startQuiz()">🚀 Start Quiz</button>
+    <button class="btn-ghost" style="margin-top:10px" onclick="openRevisor()">📖 Revisor — see all answers</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div id="quiz" class="card hide">
+    <div class="topbar">
+      <span class="counter" id="counter"></span>
+      <span class="score-pill" id="livescore"></span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback hide" id="feedback"></div>
+    <button class="btn-primary" id="actionBtn" onclick="onAction()">Submit Answer</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="card hide">
+    <h1>📊 Results</h1>
+    <div class="big-score"><span class="n" id="r-score"></span><span class="d" id="r-total"></span></div>
+    <div class="pct" id="r-pct"></div>
+    <div class="verdict" id="r-verdict"></div>
+    <p class="sub hide" id="r-needed"></p>
+    <div class="statline">
+      <span class="c" id="r-correct"></span>
+      <span class="w" id="r-wrong"></span>
+    </div>
+    <div class="grid" id="r-grid"></div>
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="reviewAnswers()">📋 Review</button>
+      <button class="btn-primary" onclick="startQuiz()">🔄 Retry</button>
+    </div>
+  </div>
+
+  <!-- REVISOR -->
+  <div id="revisor" class="card hide">
+    <h1>📖 Revisor</h1>
+    <p class="sub">All questions with answers — memorize, then start.</p>
+    <div id="rev-list"></div>
+    <button class="btn-primary" style="margin-top:16px" onclick="startQuiz()">🚀 Start Quiz</button>
+    <button class="btn-ghost" style="margin-top:10px" onclick="show('welcome')">⬅ Back</button>
+  </div>
+</div>
+
+<script>
+const EXAM = {
+  title:"Second Level",
+  level:"Second level students",
+  duration:40,
+  passPct:0.65,
+  questions:[
+    {t:"Which description best fits Python?",o:["A drag-and-drop block editor","A hardware device for running code","A high-level, general-purpose, interpreted language","A low-level machine language"],a:2},
+    {t:"In Python, what is a 'library'?",o:["An error in the code","A physical book about programming","A ready-made collection of code that adds powerful features to your program","The app where you write your code"],a:2},
+    {t:"What is the result of print(17 % 5)?",o:["2, the remainder of the division","3.4, the exact division result","3, the whole-number quotient","85, the product of the numbers"],a:0},
+    {t:"Which expression returns the integer 5 rather than 5.0?",o:["10 / 2","10 // 2","10 ** 2","10 % 2"],a:1},
+    {t:"When a program is running, where are its variables temporarily stored?",o:["A database file","The cloud only","The permanent hard drive","The temporary RAM"],a:3},
+    {t:"What is the output of the following code?",code:"print(17 % 5)",o:["12","2","3","3.4"],a:1},
+    {t:"What does print(10 + 2 * 5) output, and why?",o:["12, because only the first two numbers are used","20, because multiplication happens before addition","60, because addition happens first","70, because the numbers are concatenated"],a:1},
+    {t:'A program runs print("Price: " + 100) and raises a TypeError. What is the cleanest fix using an f-string?',o:['print(f"Price: {100}")','print(int("Price: ") + 100)','print("Price: " + 100 + "")','print("Price: ", + 100)'],a:0},
+    {t:"What is the output of the following code?",code:"x = 0\nwhile x < 3:\n    print(x)\n    x += 1",o:["0 1 2","0 1 2 3","1 2 3","It runs forever"],a:0},
+    {t:"What does the keyword break do inside a loop?",o:["Exits the loop immediately","Pauses the program","Restarts the loop from zero","Skips to the next iteration"],a:0},
+    {t:"What is the output of the following code?",code:"attempts = 0\nwhile True:\n    attempts += 1\n    print(attempts)\n    if attempts == 3:\n        break",o:["0 1 2","1 2 3","1 2 3 4","It runs forever"],a:1},
+    {t:"A function uses print(price - 50) and the caller tries final_price + 14, causing a TypeError. What is the correct fix?",o:["Add quotes around the number","Call the function twice","Remove the parameter","Replace print with return so the value is handed back to the program"],a:3},
+    {t:"A dictionary stores data as which kind of pairs?",o:["Index-position pairs","Key-value pairs","Start-stop pairs","True-false pairs"],a:1},
+    {t:"What is the defining feature of a set in Python?",o:["It allows indexing by position","It automatically removes duplicate values","It keeps items in strict order","It only stores text"],a:1},
+    {t:"A set is created as ids = {101, 102, 103, 101}. What does printing it show and why?",o:["{101, 102, 103, 101}, keeping all values","{101, 102, 103}, because the duplicate 101 is removed automatically","{101}, keeping only the first","An error for duplicate keys"],a:1},
+    {t:"What is the output of the following code?",code:"def add_item(my_list):\n    my_list.append(100)\nnums = [1, 2, 3]\nadd_item(nums)\nprint(nums)",o:["[100]","[1, 2, 3]","[1, 2, 3, 100]","An error occurs"],a:2},
+    {t:"Which AI field gives a computer the ability to see and understand images?",o:["Computer Vision","Data Engineering","Natural Language Processing","Robotics"],a:0},
+    {t:"For an AI, what is an image actually made of?",o:["A large set of numbers, one per pixel","Audio signals","Colors and shapes only","Plain English words"],a:0},
+    {t:"In the lab code, normalized_image = (image_np / 127.5) - 1 scales pixel values from 0-255 into which range, and why?",o:["0 to 1, to make them larger","0 to 255, to keep them the same","1 to 100, for percentages","-1 to 1, because the model works better with smaller, normalized numbers"],a:3},
+    {t:"After model.predict returns probabilities for each class, what does np.argmax(prediction) do?",o:["It averages all the probabilities","It loads the model into memory","It normalizes the image again","It returns the index of the highest probability, the model's best guess"],a:3},
+    {t:"Which role builds mathematical models and uses machine learning to predict what might happen?",o:["Data Analyst","Data Entry Clerk","Data Scientist","Web Developer"],a:2},
+    {t:"What is the difference between Data and Information?",o:["Data is always text; Information is always numbers","Data is raw facts; Information is data given meaning through analysis","Information is raw; Data is processed","They are exactly the same"],a:1},
+    {t:"In the 8-step Data Science Workflow, why is the pipeline described as a loop rather than a straight line?",o:["Because deployment is the final step forever","Because models never need updating","Because real-world data and patterns change, so monitoring leads back to asking the question and retraining","Because the steps never finish"],a:2},
+    {t:"A scatter plot shows that as study hours rise, scores rise too. What is this relationship called, and what important caution applies?",o:["Causation; correlation always equals cause","Negative correlation; it proves causation","No correlation; it is random","Positive correlation; correlation does not prove one thing causes the other"],a:3},
+    {t:"Which is the correct order of the five Data Wrangling steps?",o:["Assess, Clean, Gather, Publish, Enrich","Clean, Gather, Publish, Assess, Enrich","Gather, Assess, Clean, Enrich, Publish","Publish, Enrich, Clean, Assess, Gather"],a:2},
+    {t:"Which data source is a simple file with rows and columns separated by commas?",o:["API","CSV file","Database query","Live Stream"],a:1},
+    {t:"During cleaning, two rows share the same name but the phone, jersey number, and city differ. What is the correct conclusion?",o:["The names must be deleted","The whole dataset must be discarded","They are definitely duplicates and one must be deleted","They are not true duplicates, since a real duplicate requires all values to match"],a:3},
+    {t:"A date column mixes '01-05-2026', '1 May 2026', and '2026/05/01'. Even though all dates are valid, which quality pillar is violated and what fixes it?",o:["Accuracy; fixed by deleting the rows","Completeness; fixed by adding more dates","Consistency; fixed by standardising all dates to one format","It is not a problem at all"],a:2},
+    {t:"Who invented the World Wide Web in 1991?",o:["Guido van Rossum","James Gosling","John Snow","Tim Berners-Lee"],a:3},
+    {t:"What is the difference between a Website and a Web Page?",o:["A Web Page has no URL","A Web Page is a single HTML file; a Website is a group of related pages under one domain","A Website is one page; a Web Page is many","They are identical"],a:1},
+    {t:"A browser must turn google.com into an IP address before connecting. Which service performs this lookup?",o:["The CSS engine","The DNS server","The HTML parser","The status code"],a:1},
+    {t:"When a user submits a form to create a new account, which HTTP request type is appropriate?",o:["DELETE, because it removes data","GET, because it requests a page","POST, because it sends data to the server","PUT, because it only redirects"],a:2},
+  ]
+};
+
+const Q = EXAM.questions;
+const TOTAL = Q.length;
+let cur = 0, score = 0, selected = -1, answered = false, answers = [];
+const instant = true;
+
+// Welcome screen fill
+(function init(){
+  document.getElementById('w-title').textContent = EXAM.title;
+  document.getElementById('w-level').innerHTML = `🎓 Level: <b>${EXAM.level}</b>`;
+  document.getElementById('w-dur').innerHTML = `⏱ Duration: <b>${EXAM.duration} minutes</b>`;
+  document.getElementById('w-count').innerHTML = `📚 Total Questions: <b>${TOTAL}</b>`;
+  const pass = Math.round(TOTAL * EXAM.passPct);
+  document.getElementById('w-pass').innerHTML = `🎯 Passing Score: <b>65% (${pass}/${TOTAL})</b>`;
+})();
+
+function show(id){
+  ['welcome','quiz','results','revisor'].forEach(s=>document.getElementById(s).classList.add('hide'));
+  document.getElementById(id).classList.remove('hide');
+  window.scrollTo(0,0);
+}
+
+function startQuiz(){
+  cur=0; score=0; answers=[]; selected=-1; answered=false;
+  show('quiz');
+  renderQuestion();
+}
+
+function openRevisor(){
+  const box=document.getElementById('rev-list');
+  box.innerHTML='';
+  Q.forEach((q,i)=>{
+    let qhtml = `<span class="num">${i+1}.</span>${q.t.replace(/</g,'&lt;')}`;
+    if(q.code) qhtml += `<pre>${q.code.replace(/</g,'&lt;')}</pre>`;
+    const item=document.createElement('div');
+    item.className='rev-item';
+    item.innerHTML =
+      `<div class="rev-q">${qhtml}</div>`+
+      `<div class="rev-a"><span class="lbl">${String.fromCharCode(65+q.a)}</span><span>${q.o[q.a].replace(/</g,'&lt;')}</span></div>`;
+    box.appendChild(item);
+  });
+  show('revisor');
+}
+
+function renderQuestion(){
+  selected=-1; answered=false;
+  const q = Q[cur];
+  document.getElementById('counter').textContent = `Question ${cur+1} of ${TOTAL}`;
+  document.getElementById('livescore').textContent = `Score: ${score}`;
+  document.getElementById('bar').style.width = `${(cur/TOTAL)*100}%`;
+
+  let html = q.t.replace(/</g,'&lt;');
+  if(q.code) html += `<pre class="code">${q.code.replace(/</g,'&lt;')}</pre>`;
+  document.getElementById('qtext').innerHTML = html;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('hide');
+
+  const box = document.getElementById('options');
+  box.innerHTML = '';
+  q.o.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = `<span class="lbl">${String.fromCharCode(65+i)}</span><span>${opt.replace(/</g,'&lt;')}</span>`;
+    b.onclick = ()=>selectOption(i,b);
+    box.appendChild(b);
+  });
+
+  const btn = document.getElementById('actionBtn');
+  btn.textContent = 'Submit Answer';
+}
+
+function selectOption(i,el){
+  if(answered) return;
+  selected=i;
+  document.querySelectorAll('#options .opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function onAction(){
+  const btn = document.getElementById('actionBtn');
+  if(!answered){
+    if(selected<0){ alert('Please select an answer first!'); return; }
+    submitAnswer();
+  } else {
+    cur++;
+    if(cur>=TOTAL){ showResults(); }
+    else renderQuestion();
+  }
+}
+
+function submitAnswer(){
+  answered=true;
+  const q=Q[cur];
+  const correct = q.a;
+  const isRight = selected===correct;
+  answers.push(isRight);
+  if(isRight) score++;
+  document.getElementById('livescore').textContent = `Score: ${score}`;
+
+  const opts = document.querySelectorAll('#options .opt');
+  opts.forEach((o,i)=>{
+    o.disabled=true; o.classList.remove('sel');
+    if(instant){
+      if(i===correct) o.classList.add('correct');
+      else if(i===selected) o.classList.add('wrong');
+    } else if(i===selected){
+      o.classList.add(isRight?'correct':'wrong');
+    }
+  });
+
+  const fb=document.getElementById('feedback');
+  fb.classList.remove('hide');
+  if(isRight){
+    fb.className='feedback ok';
+    fb.textContent='✅ Correct! Great job 👏';
+  } else {
+    fb.className='feedback no';
+    fb.textContent = instant
+      ? `❌ Wrong. Correct answer: ${String.fromCharCode(65+correct)}. ${q.o[correct]}`
+      : `❌ Wrong. Don't worry — learn from it and move on 💪`;
+  }
+
+  document.getElementById('actionBtn').textContent =
+    (cur < TOTAL-1) ? '➡️ Next Question' : '📊 Show Results';
+}
+
+function showResults(){
+  show('results');
+  const pct = (score/TOTAL)*100;
+  const passed = pct >= EXAM.passPct*100;
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('r-total').textContent = ` / ${TOTAL}`;
+  document.getElementById('r-pct').textContent = `${pct.toFixed(1)}%`;
+  document.getElementById('r-pct').style.color = passed ? 'var(--correct)' : 'var(--wrong)';
+  const v=document.getElementById('r-verdict');
+  v.textContent = passed ? '🎉 Congratulations! You passed!' : '😅 You did not pass this time.';
+  v.className = 'verdict ' + (passed?'pass':'fail');
+  const needed=document.getElementById('r-needed');
+  if(!passed){ needed.classList.remove('hide'); needed.textContent=`You needed ${Math.round(TOTAL*EXAM.passPct)} correct answers to pass.`; }
+  else needed.classList.add('hide');
+  document.getElementById('r-correct').textContent = `✅ Correct: ${score}`;
+  document.getElementById('r-wrong').textContent = `❌ Incorrect: ${TOTAL-score}`;
+  const grid=document.getElementById('r-grid');
+  grid.innerHTML='';
+  answers.forEach((ok,i)=>{
+    const c=document.createElement('div');
+    c.className='chip '+(ok?'c':'w');
+    c.textContent=`Q${i+1}`;
+    grid.appendChild(c);
+  });
+}
+
+function reviewAnswers(){
+  openRevisor();
+}
+</script>
+</body>
+</html>
